@@ -518,4 +518,4 @@ def test_goal_loop_file_tools_use_the_current_repository(tmp_path: Path) -> None
         {"path": "src/value.txt", "old_text": "old", "new_text": "new"},
     )
     assert session._run_tool("glob", {"pattern": "src/*.txt"}) == "src/value.txt"
-    assert (tmp_path / "src" / "value.txt").read_text() == "new"
+    assert (tmp_path / "src" / "value.txt").read_text(encoding="utf-8") == "new"

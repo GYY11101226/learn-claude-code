@@ -109,7 +109,7 @@ def init_git_repo(root: Path):
         ["git", "config", "user.name", "Runtime Tests"],
         cwd=root, check=True,
     )
-    (root / "tracked.txt").write_text("initial\n")
+    (root / "tracked.txt").write_text("initial\n", encoding="utf-8")
     subprocess.run(["git", "add", "tracked.txt"], cwd=root, check=True)
     subprocess.run(
         ["git", "commit", "-q", "-m", "initial"], cwd=root, check=True
@@ -508,7 +508,7 @@ class AgentTeamsRuntimeTests(unittest.TestCase):
                     lesson.save_durable_jobs()
 
                     self.assertIn(job.id, lesson.scheduled_jobs)
-                    persisted = lesson.DURABLE_PATH.read_text()
+                    persisted = lesson.DURABLE_PATH.read_text(encoding="utf-8")
                     self.assertIn('"pending_delivery": true', persisted)
                     lesson.client.messages.create = lambda **_: types.SimpleNamespace(
                         content=[], stop_reason="end_turn"
@@ -524,7 +524,7 @@ class AgentTeamsRuntimeTests(unittest.TestCase):
                         for message in messages
                     ))
                     self.assertNotIn(job.id, lesson.scheduled_jobs)
-                    self.assertNotIn("cron_test", lesson.DURABLE_PATH.read_text())
+                    self.assertNotIn("cron_test", lesson.DURABLE_PATH.read_text(encoding="utf-8"))
 
     def test_failed_model_call_restores_unacknowledged_cron_delivery(self):
         for lesson_path in CRON_LESSONS:
@@ -556,7 +556,7 @@ class AgentTeamsRuntimeTests(unittest.TestCase):
                     self.assertEqual(
                         [queued.id for queued in lesson.cron_queue], [job.id]
                     )
-                    self.assertIn(job.id, lesson.DURABLE_PATH.read_text())
+                    self.assertIn(job.id, lesson.DURABLE_PATH.read_text(encoding="utf-8"))
 
     def test_failed_cron_persistence_retries_before_queueing(self):
         for lesson_path in CRON_LESSONS:
@@ -596,7 +596,7 @@ class AgentTeamsRuntimeTests(unittest.TestCase):
                     self.assertEqual([queued.id for queued in lesson.cron_queue], [job.id])
                     self.assertIn(
                         '"pending_delivery": true',
-                        lesson.DURABLE_PATH.read_text(),
+                        lesson.DURABLE_PATH.read_text(encoding="utf-8"),
                     )
 
     def test_cancelled_cron_is_removed_from_pending_queue(self):
@@ -1068,7 +1068,7 @@ class AgentTeamsRuntimeTests(unittest.TestCase):
             self.assertTrue(wait_until(
                 lambda: (
                     lead_inbox.exists()
-                    and len(lead_inbox.read_text().splitlines()) >= 2
+                    and len(lead_inbox.read_text(encoding="utf-8").splitlines()) >= 2
                 )
             ))
             events = lesson.consume_lead_inbox()
@@ -1135,7 +1135,7 @@ class AgentTeamsRuntimeTests(unittest.TestCase):
                     self.assertTrue(wait_until(
                         lambda: (
                             lead_inbox.exists()
-                            and len(lead_inbox.read_text().splitlines()) >= 2
+                            and len(lead_inbox.read_text(encoding="utf-8").splitlines()) >= 2
                         ),
                         timeout=3.0,
                     ))
@@ -1918,7 +1918,7 @@ class AgentTeamsRuntimeTests(unittest.TestCase):
                     "nested/result.txt", "done", cwd=lesson.assignment_cwd("alice")
                 )
             )
-            self.assertEqual((worktree / "nested" / "result.txt").read_text(),
+            self.assertEqual((worktree / "nested" / "result.txt").read_text(encoding="utf-8"),
                              "done")
             escaped = lesson.run_write(
                 "../outside.txt", "bad", cwd=lesson.assignment_cwd("alice")
@@ -2050,7 +2050,7 @@ class AgentTeamsRuntimeTests(unittest.TestCase):
             lesson.complete_task(task.id, owner="alice")
             lesson.release_completed_assignment("alice")
             worktree = lesson.WORKTREES_DIR / "auth"
-            (worktree / "dirty.txt").write_text("unsaved\n")
+            (worktree / "dirty.txt").write_text("unsaved\n", encoding="utf-8")
 
             denied = lesson.remove_worktree("auth")
 
@@ -2064,7 +2064,7 @@ class AgentTeamsRuntimeTests(unittest.TestCase):
                 with tempfile.TemporaryDirectory() as tmp:
                     root = Path(tmp)
                     init_git_repo(root)
-                    (root / ".gitignore").write_text("ignored.log\n")
+                    (root / ".gitignore").write_text("ignored.log\n", encoding="utf-8")
                     subprocess.run(
                         ["git", "add", ".gitignore"], cwd=root, check=True
                     )
@@ -2080,7 +2080,7 @@ class AgentTeamsRuntimeTests(unittest.TestCase):
                     lesson.complete_task(task.id, owner="alice")
                     lesson.release_completed_assignment("alice")
                     worktree = lesson.WORKTREES_DIR / "auth"
-                    (worktree / "ignored.log").write_text("valuable output\n")
+                    (worktree / "ignored.log").write_text("valuable output\n", encoding="utf-8")
 
                     denied = lesson.remove_worktree("auth")
 
@@ -2104,7 +2104,7 @@ class AgentTeamsRuntimeTests(unittest.TestCase):
             lesson.complete_task(task.id, owner="alice")
             lesson.release_completed_assignment("alice")
             worktree = lesson.WORKTREES_DIR / "auth"
-            (worktree / "dirty.txt").write_text("discard me\n")
+            (worktree / "dirty.txt").write_text("discard me\n", encoding="utf-8")
 
             removed = lesson.remove_worktree("auth", discard_changes=True)
 
@@ -2128,7 +2128,7 @@ class AgentTeamsRuntimeTests(unittest.TestCase):
             lesson.complete_task(task.id, owner="alice")
             lesson.release_completed_assignment("alice")
             worktree = lesson.WORKTREES_DIR / "auth"
-            (worktree / "feature.txt").write_text("committed work\n")
+            (worktree / "feature.txt").write_text("committed work\n", encoding="utf-8")
             subprocess.run(
                 ["git", "add", "feature.txt"], cwd=worktree, check=True
             )

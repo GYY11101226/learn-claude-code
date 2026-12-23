@@ -192,10 +192,10 @@ def test_text_tools_use_utf8_for_non_ascii_content(
                          ids=lambda path: path.parent.name)
 def test_glob_double_star_matches_files_at_any_depth(
         tmp_path: Path, lesson_path: Path):
-    (tmp_path / "root.py").write_text("")
+    (tmp_path / "root.py").write_text("", encoding="utf-8")
     (tmp_path / "one" / "two").mkdir(parents=True)
-    (tmp_path / "one" / "one.py").write_text("")
-    (tmp_path / "one" / "two" / "deep.py").write_text("")
+    (tmp_path / "one" / "one.py").write_text("", encoding="utf-8")
+    (tmp_path / "one" / "two" / "deep.py").write_text("", encoding="utf-8")
     lesson = load_lesson(tmp_path, lesson_path)
 
     matches = set(run_glob_tool(lesson, tmp_path, "**/*.py").splitlines())
@@ -207,7 +207,7 @@ def test_glob_double_star_matches_files_at_any_depth(
                          ids=lambda path: path.parent.name)
 def test_glob_caps_large_result_sets(tmp_path: Path, lesson_path: Path):
     for index in range(205):
-        (tmp_path / f"file-{index:03}.txt").write_text("")
+        (tmp_path / f"file-{index:03}.txt").write_text("", encoding="utf-8")
     lesson = load_lesson(tmp_path, lesson_path)
 
     lines = run_glob_tool(lesson, tmp_path, "*.txt").splitlines()

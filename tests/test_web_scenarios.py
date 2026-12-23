@@ -13,7 +13,7 @@ GENERATED_VERSIONS = ROOT / "web" / "src" / "data" / "generated" / "versions.jso
 
 
 def load_scenario(lesson: str) -> dict:
-    return json.loads((SCENARIOS / f"{lesson}.json").read_text())
+    return json.loads((SCENARIOS / f"{lesson}.json").read_text(encoding="utf-8"))
 
 
 def load_lesson(name: str, script: Path):
@@ -257,7 +257,7 @@ def test_s16_scenario_matches_the_deterministic_runtime(tmp_path: Path) -> None:
 
 
 def test_generated_s16_metadata_extends_s15_without_registry_false_positives() -> None:
-    versions = json.loads(GENERATED_VERSIONS.read_text())
+    versions = json.loads(GENERATED_VERSIONS.read_text(encoding="utf-8"))
     by_id = {version["id"]: version for version in versions["versions"]}
     s15 = by_id["s15"]
     s16 = by_id["s16"]
@@ -273,7 +273,7 @@ def test_generated_s16_metadata_extends_s15_without_registry_false_positives() -
     for lesson_id in ("s11", "s12", "s13", "s14", "s15", "s16"):
         assert by_id[lesson_id]["source"] == (
             chapter_dirs[lesson_id] / "code.py"
-        ).read_text()
+        ).read_text(encoding="utf-8")
     signatures = {
         function["name"]: function["signature"]
         for function in s16["functions"]

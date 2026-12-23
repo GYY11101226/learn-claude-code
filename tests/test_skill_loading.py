@@ -80,7 +80,7 @@ description: |
 
 UNIQUE_FULL_INSTRUCTION
 """
-        (skill_dir / "SKILL.md").write_text(manifest)
+        (skill_dir / "SKILL.md").write_text(manifest, encoding="utf-8")
 
         lesson = load_lesson(root)
 
@@ -162,17 +162,17 @@ def test_skill_frontmatter_falls_back_for_invalid_or_empty_metadata() -> None:
             root = Path(tmp)
             skill_dir = root / "skills" / "fallback-skill"
             skill_dir.mkdir(parents=True)
-            (skill_dir / "SKILL.md").write_text(manifest)
+            (skill_dir / "SKILL.md").write_text(manifest, encoding="utf-8")
             empty_dir = root / "skills" / "empty-skill"
             empty_dir.mkdir()
-            (empty_dir / "SKILL.md").write_text("---\nname: empty-skill\n---\n")
+            (empty_dir / "SKILL.md").write_text("---\nname: empty-skill\n---\n", encoding="utf-8")
             typed_dir = root / "skills" / "typed-fallback"
             typed_dir.mkdir()
             (typed_dir / "SKILL.md").write_text(
                 "---\nname: [bad]\ndescription: [bad]\n---\n# Typed fallback\n"
             )
             outside = root / "outside-skill.md"
-            outside.write_text("# External skill\n\nDO_NOT_LOAD")
+            outside.write_text("# External skill\n\nDO_NOT_LOAD", encoding="utf-8")
             linked_dir = root / "skills" / "linked-skill"
             linked_dir.mkdir()
             (linked_dir / "SKILL.md").symlink_to(outside)
