@@ -178,7 +178,7 @@ def test_scheduled_turn_never_reads_interactive_permission_input():
 def test_corrupt_durable_store_reports_an_error(capsys: pytest.CaptureFixture[str]):
     with tempfile.TemporaryDirectory() as tmp:
         lesson = load_lesson(Path(tmp))
-        lesson.DURABLE_PATH.write_text("{broken")
+        lesson.DURABLE_PATH.write_text("{broken", encoding="utf-8")
 
         lesson.load_durable_jobs()
 

@@ -131,7 +131,7 @@ def test_workflow_runtime_rejects_corrupt_resume_journal(tmp_path: Path) -> None
         "workflow_journal_test", ROOT / "s16_workflow_runtime" / "code.py"
     )
     run_id = "wf_corrupt_0001"
-    (tmp_path / f"{run_id}.journal.jsonl").write_text("{not-json}\n")
+    (tmp_path / f"{run_id}.journal.jsonl").write_text("{not-json}\n", encoding="utf-8")
 
     with pytest.raises(workflow.WorkflowInputError, match="line 1"):
         workflow.WorkflowJournal(run_id, resume=True, store=tmp_path)
@@ -157,7 +157,7 @@ def test_workflow_tool_adapter_uses_registry_and_returns_json(
     assert result["task"]["taskType"] == "local_workflow"
     assert len(result["result"]["confirmed"]) == 5
     snapshot = json.loads(
-        (tmp_path / f"{result['task']['runId']}.json").read_text()
+        (tmp_path / f"{result['task']['runId']}.json").read_text(encoding="utf-8")
     )
     assert snapshot["workflowName"] == "review-changes"
     assert snapshot["args"] == {"budget": None}
@@ -200,15 +200,15 @@ def test_fresh_workflow_run_refuses_an_existing_identity(
     monkeypatch.setattr(workflow, "create_run_id", lambda _meta: fixed_id)
 
     first = asyncio.run(workflow.run_workflow("review-changes", {"budget": None}))
-    first_snapshot = (tmp_path / f"{fixed_id}.json").read_text()
-    first_output = (tmp_path / f"{fixed_id}.output.json").read_text()
+    first_snapshot = (tmp_path / f"{fixed_id}.json").read_text(encoding="utf-8")
+    first_output = (tmp_path / f"{fixed_id}.output.json").read_text(encoding="utf-8")
 
     with pytest.raises(workflow.WorkflowInputError, match="unique workflow runId"):
         asyncio.run(workflow.run_workflow("review-changes", {"budget": None}))
 
     assert first["task"]["runId"] == fixed_id
-    assert (tmp_path / f"{fixed_id}.json").read_text() == first_snapshot
-    assert (tmp_path / f"{fixed_id}.output.json").read_text() == first_output
+    assert (tmp_path / f"{fixed_id}.json").read_text(encoding="utf-8") == first_snapshot
+    assert (tmp_path / f"{fixed_id}.output.json").read_text(encoding="utf-8") == first_output
 
 
 def test_invalid_resume_does_not_overwrite_completed_artifacts(
@@ -225,9 +225,9 @@ def test_invalid_resume_does_not_overwrite_completed_artifacts(
     snapshot_path = tmp_path / f"{run_id}.json"
     output_path = tmp_path / f"{run_id}.output.json"
     journal_path = tmp_path / f"{run_id}.journal.jsonl"
-    snapshot = snapshot_path.read_text()
-    output = output_path.read_text()
-    journal_path.write_text("not-json\n")
+    snapshot = snapshot_path.read_text(encoding="utf-8")
+    output = output_path.read_text(encoding="utf-8")
+    journal_path.write_text("not-json\n", encoding="utf-8")
 
     with pytest.raises(workflow.WorkflowInputError, match="invalid resume journal"):
         asyncio.run(
@@ -236,8 +236,8 @@ def test_invalid_resume_does_not_overwrite_completed_artifacts(
             )
         )
 
-    assert snapshot_path.read_text() == snapshot
-    assert output_path.read_text() == output
+    assert snapshot_path.read_text(encoding="utf-8") == snapshot
+    assert output_path.read_text(encoding="utf-8") == output
 
 
 def test_active_workflow_run_rejects_concurrent_resume(
@@ -275,7 +275,7 @@ def test_active_workflow_run_rejects_concurrent_resume(
     result = asyncio.run(exercise())
 
     assert result["result"] == {"invocation": 1}
-    assert json.loads((tmp_path / f"{run_id}.output.json").read_text()) == {
+    assert json.loads((tmp_path / f"{run_id}.output.json").read_text(encoding="utf-8")) == {
         "invocation": 1
     }
 
@@ -535,10 +535,10 @@ def test_workflow_failure_waits_for_agents_and_preserves_resume_results(
         assert first["task"].status == "failed"
         assert first["result"] == {"error": "agent failed"}
         run_id = first["task"].run_id
-        snapshot = json.loads((tmp_path / f"{run_id}.json").read_text())
+        snapshot = json.loads((tmp_path / f"{run_id}.json").read_text(encoding="utf-8"))
         assert snapshot["task"]["usage"] == {"agents": 1, "tokens": 1}
         records = [json.loads(line) for line in
-                   (tmp_path / f"{run_id}.journal.jsonl").read_text().splitlines()]
+                   (tmp_path / f"{run_id}.journal.jsonl").read_text(encoding="utf-8").splitlines()]
         assert [record["value"] for record in records] == ["slow"]
 
         resumed = await workflow.WorkflowTool().call(

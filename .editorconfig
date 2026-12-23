@@ -1,0 +1,7 @@
+# EditorConfig: https://editorconfig.org
+# Keep every text file UTF-8 without BOM and LF-only, on every editor/OS.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf

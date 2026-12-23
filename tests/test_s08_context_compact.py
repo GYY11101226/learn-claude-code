@@ -30,11 +30,11 @@ def load_lesson(monkeypatch, workdir: Path):
 
 
 def test_glob_double_star_matches_files_at_any_depth(tmp_path, monkeypatch):
-    (tmp_path / "root.py").write_text("")
+    (tmp_path / "root.py").write_text("", encoding="utf-8")
     (tmp_path / "one").mkdir()
-    (tmp_path / "one" / "one.py").write_text("")
+    (tmp_path / "one" / "one.py").write_text("", encoding="utf-8")
     (tmp_path / "one" / "two").mkdir()
-    (tmp_path / "one" / "two" / "deep.py").write_text("")
+    (tmp_path / "one" / "two" / "deep.py").write_text("", encoding="utf-8")
     lesson = load_lesson(monkeypatch, tmp_path)
 
     matches = set(lesson["run_glob"]("**/*.py").splitlines())
@@ -110,7 +110,7 @@ def test_prepare_micro_compacts_tool_results_after_context_exceeds_limit(
     for index, result in enumerate(actual_results[:2]):
         saved_path = Path(result.removeprefix(
             "[Earlier tool result saved at ").removesuffix("]"))
-        assert saved_path.read_text() == f"result-{index}:" + "x" * 1000
+        assert saved_path.read_text(encoding="utf-8") == f"result-{index}:" + "x" * 1000
     assert all(result.startswith(f"result-{index}:")
                for index, result in enumerate(actual_results[2:], start=2))
 
@@ -138,7 +138,7 @@ def test_prepare_persists_oversized_unseen_result_before_full_compact(
     assert content.startswith("<persisted-output>")
     saved_line = next(line for line in content.splitlines()
                       if line.startswith("Full output: "))
-    assert Path(saved_line.removeprefix("Full output: ")).read_text() == output
+    assert Path(saved_line.removeprefix("Full output: ")).read_text(encoding="utf-8") == output
 
 
 @pytest.mark.parametrize("error_message", [

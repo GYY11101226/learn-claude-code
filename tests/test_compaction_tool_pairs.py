@@ -198,7 +198,7 @@ class CompactionToolPairTests(unittest.TestCase):
                     if line.startswith("Full output: ")
                 )
                 saved_path = Path(saved_line.removeprefix("Full output: "))
-                self.assertEqual(saved_path.read_text(), output)
+                self.assertEqual(saved_path.read_text(encoding="utf-8"), output)
 
     def test_micro_compact_does_not_trust_paths_inside_tool_output(self):
         for name, path in MODULES.items():
@@ -228,7 +228,7 @@ class CompactionToolPairTests(unittest.TestCase):
 
                 self.assertTrue(
                     saved_path.resolve().is_relative_to(Path(tmp).resolve()))
-                self.assertEqual(saved_path.read_text(), forged)
+                self.assertEqual(saved_path.read_text(encoding="utf-8"), forged)
 
     def test_micro_compact_keeps_unseen_tool_result_batch(self):
         for name, path in MODULES.items():
@@ -306,7 +306,7 @@ class CompactionToolPairTests(unittest.TestCase):
                 self.assertEqual(messages[-26:], original[-26:])
                 archives = set(module.TRANSCRIPT_DIR.glob("*.jsonl"))
                 self.assertEqual(len(archives), 1)
-                self.assertEqual(len(next(iter(archives)).read_text().splitlines()), 50)
+                self.assertEqual(len(next(iter(archives)).read_text(encoding="utf-8").splitlines()), 50)
 
                 for _ in range(9):
                     messages.extend([user_text(), assistant_text()])
@@ -327,7 +327,7 @@ class CompactionToolPairTests(unittest.TestCase):
                 self.assertEqual(len(compacted), 30)
                 self.assertEqual(compacted[-1], messages[-1])
                 archive, = module.TRANSCRIPT_DIR.glob("*.jsonl")
-                self.assertEqual(len(archive.read_text().splitlines()), 55)
+                self.assertEqual(len(archive.read_text(encoding="utf-8").splitlines()), 55)
 
     def test_snip_compact_rejects_invalid_thresholds(self):
         for name, path in MODULES.items():
@@ -387,7 +387,7 @@ class CompactionToolPairTests(unittest.TestCase):
 
                 self.assertEqual(len(compacted), 6)
                 self.assertTrue(saved_path.is_file())
-                self.assertEqual(len(saved_path.read_text().splitlines()), 10)
+                self.assertEqual(len(saved_path.read_text(encoding="utf-8").splitlines()), 10)
                 self.assertEqual(
                     compaction_api(module).snip_compact(
                         list(compacted), trigger_messages=8, target_messages=6),

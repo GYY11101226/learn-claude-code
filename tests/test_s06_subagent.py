@@ -83,7 +83,7 @@ def test_s06_is_kernel_plus_task():
 def test_subagent_starts_with_fresh_messages_and_returns_final_text():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        (root / "note.txt").write_text("child input")
+        (root / "note.txt").write_text("child input", encoding="utf-8")
         lesson = load_lesson(root)
         calls = []
         responses = [
